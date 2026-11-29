@@ -73,6 +73,28 @@ func TestInsecureCertificates(t *testing.T) {
 	}
 }
 
+func TestAllowInsecureMapping(t *testing.T) {
+	tests := []struct {
+		name          string
+		allowInsecure bool
+	}{
+		{name: "enabled", allowInsecure: true},
+		{name: "disabled", allowInsecure: false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			config := (&Config{AllowInsecure: tt.allowInsecure}).GetTLSConfig()
+			if config.InsecureSkipVerify != tt.allowInsecure {
+				t.Fatalf("InsecureSkipVerify = %v, want %v", config.InsecureSkipVerify, tt.allowInsecure)
+			}
+			if config.VerifyPeerCertificate == nil {
+				t.Fatal("VerifyPeerCertificate callback must remain configured")
+			}
+		})
+	}
+}
+
 func BenchmarkCertificateIssuing(b *testing.B) {
 	ct, _ := cert.MustGenerate(nil, cert.Authority(true), cert.KeyUsage(x509.KeyUsageCertSign))
 	certificate := ParseCertificate(ct)

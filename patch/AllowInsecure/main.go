@@ -51,9 +51,8 @@ func main() {
 
 	// 遍历并应用所有补丁
 	for _, p := range patches {
-		err := applyPatch(p)
-		if err != nil {
-			log.Printf("[错误] 无法应用补丁 %s: %v\n", p.File, err)
+		if err := applyPatch(p); err != nil {
+			log.Fatalf("[FATAL] 无法应用补丁 %s: %v", p.File, err)
 		}
 	}
 
@@ -92,8 +91,9 @@ func applyPatch(p Patch) error {
 	}
 
 	re := regexp.MustCompile(p.SearchRegex)
-	if !re.MatchString(content) {
-		return fmt.Errorf("未找到匹配的目标代码")
+	matches := re.FindAllStringIndex(content, -1)
+	if len(matches) != 1 {
+		return fmt.Errorf("目标代码匹配数量异常：期望 1 个，实际 %d 个", len(matches))
 	}
 
 	newContent := re.ReplaceAllString(content, p.Replacement)
